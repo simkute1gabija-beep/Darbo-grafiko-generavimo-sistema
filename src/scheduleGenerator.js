@@ -1,19 +1,20 @@
-function timeToMinutes(time) {
-  // Pvz., '13:30' padalijame į '13' ir '30'.
-  const parts = time.split(":");
+const { getPaidMinutes, planBreaks } = require("./breakPlanner");
+const { timeToMinutes, minutesToTime } = require("./time");
 
-  // Tekstą paverčiame skaičiais.
-  const hours = Number(parts[0]);
-  const minutes = Number(parts[1]);
+function getEndForPaidMinutes(start, paidMinutes, minimum, latestEnd) {
+  for (const duration of [paidMinutes, paidMinutes + 60]) {
+    const end = start + duration;
 
-  // 13 * 60 + 30 = 810 minučių nuo vidurnakčio.
-  return hours * 60 + minutes;
-}
+    if (
+      duration >= minimum &&
+      end <= latestEnd &&
+      getPaidMinutes(start, end) === paidMinutes
+    ) {
+      return end;
+    }
+  }
 
-function minutesToTime(minutes) {
-  const hours = String(Math.floor(minutes / 60)).padStart(2, "0");
-  const minutesText = String(minutes % 60).padStart(2, "0");
-  return `${hours}:${minutesText}`;
+  return null;
 }
 
 function findBestShift(
@@ -34,7 +35,6 @@ function findBestShift(
     const assignedHours =
       hoursByEmployee.get(employee.id) ?? employee.assignedHours ?? 0;
 
-    
     let remainingMinutes = Infinity;
     if (employee.monthlyHours !== undefined) {
       remainingMinutes = Math.round(
@@ -52,12 +52,11 @@ function findBestShift(
     let regularMaximum;
 
     if (employee.employmentFraction < 1) {
-      regularMaximum = 360; // 6 val.
+      regularMaximum = 420; // 6 darbo valandos + 1 val. pertrauka.
     } else {
-      regularMaximum = 480; // 8 val.
+      regularMaximum = 540; // 8 darbo valandos + 1 val. pertrauka.
     }
 
-    
     let shiftMaximum;
 
     if (maximum === Infinity) {
@@ -66,13 +65,16 @@ function findBestShift(
       shiftMaximum = maximum;
     }
 
-    
     for (let start = firstStart; start + minimum <= lastEnd; start++) {
-      const latestEnd = Math.min(
-        lastEnd,
-        start + remainingMinutes,
-        start + shiftMaximum,
-      );
+      let latestEnd = Math.min(lastEnd, start + shiftMaximum);
+
+      if (Number.isFinite(remainingMinutes)) {
+        latestEnd = Math.min(latestEnd, start + remainingMinutes + 60);
+
+        if (latestEnd - start <= 240) {
+          latestEnd = Math.min(latestEnd, start + remainingMinutes);
+        }
+      }
       if (latestEnd < start + minimum) {
         continue;
       }
@@ -88,7 +90,57 @@ function findBestShift(
           end = Math.max(end, minute + 1);
         }
       }
+      if (
+        getPaidMinutes(start, end) > remainingMinutes &&
+        end - start <= 240 &&
+        latestEnd - start > 240
+      ) {
+        end = Math.max(end, start + 241);
+      }
 
+      if (getPaidMinutes(start, end) > remainingMinutes || end > latestEnd) {
+        continue;
+      }
+
+      const leftAfterShift = remainingMinutes - getPaidMinutes(start, end);
+
+      // Nepaliekame mažesnio nei 3 valandų likučio,
+      // kurio vėliau nebebūtų galima paskirti.
+      if (
+        Number.isFinite(remainingMinutes) &&
+        leftAfterShift > 0 &&
+        leftAfterShift < 180
+      ) {
+        const fullEnd = getEndForPaidMinutes(
+          start,
+          remainingMinutes,
+          minimum,
+          latestEnd,
+        );
+
+        const balancedEnd = getEndForPaidMinutes(
+          start,
+          remainingMinutes - 180,
+          minimum,
+          latestEnd,
+        );
+
+        if (fullEnd !== null) {
+          end = fullEnd;
+        } else if (balancedEnd !== null) {
+          end = balancedEnd;
+        } else {
+          continue;
+        }
+
+        coveredMinutes = 0;
+
+        for (let minute = start; minute < end; minute++) {
+          if (missing[minute] > 0) {
+            coveredMinutes++;
+          }
+        }
+      }
       if (coveredMinutes === 0) {
         continue;
       }
@@ -96,6 +148,7 @@ function findBestShift(
       const availability = lastEnd - firstStart;
       const coversMore =
         bestShift === null || coveredMinutes > bestShift.coveredMinutes;
+
       let winsTie = false;
 
       if (bestShift !== null && coveredMinutes === bestShift.coveredMinutes) {
@@ -177,7 +230,6 @@ function generateSchedule(days, previousShifts = []) {
       close: day.close || lastInterval.end,
     };
 
-    
     const missing = new Array(1440).fill(0);
     const assignedEmployeeIds = new Set();
 
@@ -190,6 +242,7 @@ function generateSchedule(days, previousShifts = []) {
       }
     }
 
+    const dayStartIndex = shifts.length;
     const fixedShifts = day.fixedShifts ?? [];
 
     for (const fixedShift of fixedShifts) {
@@ -210,22 +263,17 @@ function generateSchedule(days, previousShifts = []) {
         hoursByEmployee.get(fixedShift.employeeId) ??
         fixedShift.assignedHours ??
         0;
-      const shiftMinutes = end - start;
-      const breakMinutes = shiftMinutes === 540 ? 60 : 0;
+      const workedMinutes = getPaidMinutes(start, end);
+
       hoursByEmployee.set(
         fixedShift.employeeId,
-        previousHours + (shiftMinutes - breakMinutes) / 60,
+        previousHours + workedMinutes / 60,
       );
-
-      // Įprasto darbuotojo fiksuota pamaina poreikį dengia iš karto.
-      if (fixedShift.isReserve !== true) {
-        reduceStaffingShortage(missing, start, end);
-      }
     }
 
     const shiftAssignmentStages = [
       { minimum: 240, maximum: Infinity }, // Įprastos pamainos iki 6 arba 8 val.
-      { minimum: 240, maximum: 480 }, // Jei lieka trūkumas, galima iki 8 val.
+      { minimum: 240, maximum: 540 }, // Jei lieka trūkumas, galima iki 8 val.
       { minimum: 180, maximum: 239 }, // 3 val. išimtis, jei vis dar trūksta.
     ];
 
@@ -255,22 +303,51 @@ function generateSchedule(days, previousShifts = []) {
           end: minutesToTime(shift.end),
         });
 
-        const shiftHours = (shift.end - shift.start) / 60;
+        const shiftHours = getPaidMinutes(shift.start, shift.end) / 60;
         hoursByEmployee.set(employee.id, shift.assignedHours + shiftHours);
 
         reduceStaffingShortage(missing, shift.start, shift.end);
       }
     }
+    let finalMissing = planBreaks(shifts.slice(dayStartIndex), intervals);
 
-    for (const fixedShift of fixedShifts) {
-      if (fixedShift.isReserve !== true) {
-        continue;
+    // Jei po pertraukų trūksta žmonių, ieškome papildomo darbuotojo.
+    while (finalMissing.some((count) => count > 0)) {
+      let extraShift = null;
+
+      for (const stage of shiftAssignmentStages) {
+        extraShift = findBestShift(
+          workDay,
+          finalMissing,
+          assignedEmployeeIds,
+          hoursByEmployee,
+          stage.minimum,
+          stage.maximum,
+        );
+
+        if (extraShift) break;
       }
 
-      const start = timeToMinutes(fixedShift.start);
-      const end = timeToMinutes(fixedShift.end);
+      if (!extraShift) break;
 
-      reduceStaffingShortage(missing, start, end);
+      const employee = extraShift.employee;
+      assignedEmployeeIds.add(employee.id);
+
+      shifts.push({
+        date: day.date,
+        employeeId: employee.id,
+        name: employee.name,
+        start: minutesToTime(extraShift.start),
+        end: minutesToTime(extraShift.end),
+      });
+
+      hoursByEmployee.set(
+        employee.id,
+        extraShift.assignedHours +
+          getPaidMinutes(extraShift.start, extraShift.end) / 60,
+      );
+
+      finalMissing = planBreaks(shifts.slice(dayStartIndex), intervals);
     }
 
     // Jei trūkumas pasikeičia viduryje intervalo, išveda atskiras jo dalis.
@@ -279,12 +356,12 @@ function generateSchedule(days, previousShifts = []) {
       const end = timeToMinutes(interval.end);
 
       for (let minute = start + 1; minute <= end; minute++) {
-        if (minute === end || missing[minute] !== missing[start]) {
+        if (minute === end || finalMissing[minute] !== finalMissing[start]) {
           schedule.push({
             date: day.date,
             start: minutesToTime(start),
             end: minutesToTime(minute),
-            missingEmployees: missing[start],
+            missingEmployees: finalMissing[start],
           });
 
           start = minute;

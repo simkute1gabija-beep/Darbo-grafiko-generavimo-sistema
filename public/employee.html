@@ -1,0 +1,61 @@
+<!DOCTYPE html>
+<html lang="lt">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Darbuotojo puslapis</title>
+  <link rel="stylesheet" href="/calendar.css">
+</head>
+<body>
+  <h1>Darbuotojo puslapis</h1>
+  <p id="message" role="status"></p>
+
+  <div id="employeeContent" hidden>
+    <p id="employeeInfo"></p>
+    <h2>Mano prieinamumas</h2>
+    <p>
+      <label for="month">Peržiūrimas mėnuo</label><br>
+      <input id="month" type="month" required>
+    </p>
+
+    <form id="availabilityForm">
+      <p>
+        <label for="date">Data</label><br>
+        <input id="date" type="date" required>
+      </p>
+      <p>
+        <label><input id="dayOff" type="checkbox"> Šią dieną negaliu dirbti</label>
+      </p>
+      <p>
+        <label for="from">Galiu dirbti nuo</label><br>
+        <input id="from" type="time">
+      </p>
+      <p>
+        <label for="to">Galiu dirbti iki</label><br>
+        <input id="to" type="time">
+      </p>
+      <p>Jei gali dirbti visą įmonės darbo dieną, laikus palik tuščius ir laisvos dienos nežymėk.</p>
+      <button id="saveButton" type="submit">Išsaugoti</button>
+    </form>
+
+    <p id="saveMessage" role="status"></p>
+    <h2>Išsaugoti mėnesio įrašai</h2>
+    <ul id="availabilityList"></ul>
+
+    <h2>Mano paskelbtas grafikas</h2>
+    <h3 id="myScheduleMonthTitle"></h3>
+    <button id="mySchedulePrevious" type="button" aria-label="Ankstesnis mėnuo">‹</button>
+    <button id="myScheduleNext" type="button" aria-label="Kitas mėnuo">›</button>
+    <button id="myScheduleRefresh" type="button">Atnaujinti grafiką</button>
+    <div class="calendar-scroll">
+      <div class="calendar" id="myScheduleCalendar"></div>
+    </div>
+    <p id="myScheduleStatus" role="status"></p>
+    <p id="myScheduleSummary"></p>
+  </div>
+
+  <button id="logoutButton" type="button">Atsijungti</button>
+  <script src="/employee.js"></script>
+  <script src="/employeeSchedule.js"></script>
+</body>
+</html>

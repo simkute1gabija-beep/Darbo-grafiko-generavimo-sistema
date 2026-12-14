@@ -1,0 +1,73 @@
+<!DOCTYPE html>
+<html lang="lt">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Įmonės puslapis</title>
+</head>
+<body>
+  <h1>Įmonės puslapis</h1>
+  <p id="message" role="status"></p>
+  <div id="companyContent" hidden>
+    <h2 id="companyName"></h2>
+    <p id="userName"></p>
+
+    <h2>Sukurti parduotuvę</h2>
+    <form id="storeForm">
+      <p>
+        <label for="storeName">Parduotuvės pavadinimas</label><br>
+        <input id="storeName" maxlength="100" required>
+      </p>
+      <button id="createStoreButton" type="submit">Sukurti parduotuvę</button>
+    </form>
+    <p id="storeMessage" role="status"></p>
+    <h2>Įmonės parduotuvės</h2>
+    <ul id="storeList"></ul>
+
+    <h2>Sukurti vadovo arba pavaduotojo paskyrą</h2>
+    <form id="managerForm">
+      <p>
+        <label for="managerName">Vardas ir pavardė</label><br>
+        <input id="managerName" maxlength="100" required>
+      </p>
+      <p>
+        <label for="managerUsername">Prisijungimo vardas</label><br>
+        <input id="managerUsername" minlength="3" maxlength="100" autocomplete="off" required>
+      </p>
+      <p>
+        <label for="managerPassword">Slaptažodis</label><br>
+        <input id="managerPassword" type="password" minlength="8" autocomplete="new-password" required>
+      </p>
+      <p>
+        <label for="managerRole">Pareigos</label><br>
+        <select id="managerRole">
+          <option value="MANAGER">Vadovas</option>
+          <option value="DEPUTY_MANAGER">Pavaduotojas</option>
+        </select>
+      </p>
+      <p>
+        <label for="managerFraction">Etatas</label><br>
+        <select id="managerFraction">
+          <option value="1">1</option>
+          <option value="0.75">0,75</option>
+          <option value="0.5">0,5</option>
+          <option value="0.25">0,25</option>
+        </select>
+      </p>
+      <p>
+        <label for="managerStore">Parduotuvė</label><br>
+        <select id="managerStore" required>
+          <option value="">Pasirink parduotuvę</option>
+        </select>
+      </p>
+      <button id="createManagerButton" type="submit">Sukurti paskyrą</button>
+    </form>
+    <p id="managerMessage" role="status"></p>
+    <h2>Vadovai ir pavaduotojai</h2>
+    <ul id="managerList"></ul>
+  </div>
+  <button id="logoutButton" type="button">Atsijungti</button>
+  <script src="/companyManagers.js"></script>
+  <script src="/stores.js"></script>
+</body>
+</html>

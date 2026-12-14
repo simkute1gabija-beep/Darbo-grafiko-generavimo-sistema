@@ -1,0 +1,50 @@
+      .calendar-scroll {
+        overflow-x: auto;
+      }
+
+      .calendar {
+        display: grid;
+        grid-template-columns: repeat(7, minmax(0, 1fr));
+        min-width: 630px;
+        gap: 1px;
+        padding: 1px;
+        background: #dfe5ea;
+      }
+
+      .weekday {
+        padding: 8px;
+        background: #eef2f5;
+        text-align: center;
+        font-size: 13px;
+      }
+
+      .day {
+        min-height: 86px;
+        padding: 7px;
+        background: white;
+      }
+
+      .empty {
+        background: #f7f9fa;
+      }
+
+      .day-number {
+        margin-bottom: 6px;
+        text-align: right;
+        font-size: 13px;
+      }
+
+      .shift {
+        margin-top: 4px;
+        padding: 5px 6px;
+        border-radius: 3px;
+        background: #417486;
+        color: white;
+        font-size: 12px;
+        overflow-wrap: anywhere;
+      }
+
+      .shortage {
+        background: #fbe5d5;
+        color: #733515;
+      }

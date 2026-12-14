@@ -1,0 +1,143 @@
+<!DOCTYPE html>
+<html lang="lt">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Vadovo puslapis</title>
+  <link rel="stylesheet" href="/calendar.css">
+</head>
+<body>
+  <h1>Vadovo puslapis</h1>
+  <p id="message" role="status"></p>
+
+  <div id="managerContent" hidden>
+    <p id="managerName"></p>
+
+    <section>
+      <h2 id="managerStoreName">Parduotuvė</h2>
+      <form id="storeHoursForm" hidden>
+        <p>
+          <label for="storeOpeningTime">Dirba nuo</label><br>
+          <input id="storeOpeningTime" type="time" required>
+        </p>
+        <p>
+          <label for="storeClosingTime">Dirba iki</label><br>
+          <input id="storeClosingTime" type="time" required>
+        </p>
+        <button id="saveStoreHours" type="submit">Išsaugoti darbo laiką</button>
+      </form>
+      <p id="storeHoursMessage" role="status"></p>
+    </section>
+
+
+    <details>
+      <summary>Mano fiksuotas darbo laikas</summary>
+      <p id="leadershipWorkInfo"></p>
+      <p>Kaip prototipe: fiksuotos pamainos sudaromos I–V pagal išsaugotus laikus. Pirmiausia skiriami darbuotojai, o vadovas ir pavaduotojas padengia likusį trūkumą.</p>
+      <p>
+        <label for="leadershipMonth">Mėnuo</label><br>
+        <input id="leadershipMonth" type="month" required>
+      </p>
+      <form id="leadershipBulkForm">
+        <label>Dirbu nuo <input id="leadershipFrom" type="time" required></label>
+        <label>Dirbu iki <input id="leadershipTo" type="time" required></label>
+        <button id="saveLeadershipMonth" type="submit">Taikyti I–V visam mėnesiui</button>
+      </form>
+      <p>Šis veiksmas pakeis pasirinkto mėnesio I–V įrašus. Atskirų dienų išimtis pažymėk po to.</p>
+      <h3>Atskiros dienos išimtis</h3>
+      <form id="leadershipDayForm">
+        <label>Data <input id="leadershipDate" type="date" required></label>
+        <label><input id="leadershipDayOff" type="checkbox"> Šią dieną nedirbu</label>
+        <label>Nuo <input id="leadershipDayFrom" type="time" required></label>
+        <label>Iki <input id="leadershipDayTo" type="time" required></label>
+        <button id="saveLeadershipDay" type="submit">Išsaugoti dieną</button>
+      </form>
+      <p id="leadershipWorkMessage" role="status"></p>
+      <ul id="leadershipWorkList"></ul>
+    </details>
+
+    <h2>Pridėti darbuotoją</h2>
+
+    <form id="employeeForm">
+      <p>
+        <label for="employeeName">Vardas ir pavardė</label><br>
+        <input id="employeeName" maxlength="100" required>
+      </p>
+      <p>
+        <label for="employeeUsername">Prisijungimo vardas</label><br>
+        <input id="employeeUsername" minlength="3" maxlength="100" autocomplete="off" required>
+      </p>
+      <p>
+        <label for="employeePassword">Slaptažodis</label><br>
+        <input id="employeePassword" type="password" minlength="8" autocomplete="new-password" required>
+      </p>
+      <p>
+        <label for="employmentFraction">Etatas</label><br>
+        <select id="employmentFraction">
+          <option value="1">1</option>
+          <option value="0.75">0,75</option>
+          <option value="0.5">0,5</option>
+          <option value="0.25">0,25</option>
+        </select>
+      </p>
+      <button id="createEmployeeButton" type="submit">Pridėti darbuotoją</button>
+    </form>
+
+    <p id="employeeMessage" role="status"></p>
+    <h2>Parduotuvės darbuotojai</h2>
+    <ul id="employeeList"></ul>
+
+    <h2>Darbuotojų prieinamumas</h2>
+    <p>
+      <label for="availabilityMonth">Mėnuo</label><br>
+      <input id="availabilityMonth" type="month" required>
+    </p>
+    <button id="refreshAvailabilityButton" type="button">Atnaujinti prieinamumą</button>
+    <p id="teamAvailabilityMessage" role="status"></p>
+    <p>Rodomi išsaugoti įrašai. Dienai be įrašo laikoma, kad darbuotojas gali dirbti visą įmonės darbo dieną.</p>
+    <table border="1">
+      <thead><tr><th>Data</th><th>Darbuotojas</th><th>Prieinamumas</th></tr></thead>
+      <tbody id="teamAvailabilityBody"></tbody>
+    </table>
+
+    <h2>Darbo grafikas</h2>
+    <h3>Darbuotojų poreikio intervalai</h3>
+    <p id="intervalsStoreHours"></p>
+    <p>Įrašyk intervalų pradžią, pabaigą ir darbuotojų skaičių. Intervalai turi apimti visą parduotuvės darbo laiką be tarpų ar persidengimų.</p>
+    <table>
+      <thead><tr><th>Nuo</th><th>Iki</th><th>Darbuotojų skaičius</th><th></th></tr></thead>
+      <tbody id="scheduleIntervalsBody"></tbody>
+    </table>
+    <button id="addScheduleInterval" type="button">Pridėti intervalą</button>
+    <div class="toolbar">
+      <h3 id="monthTitle"></h3>
+      <button id="previous" type="button" aria-label="Ankstesnis mėnuo">‹</button>
+      <button id="next" type="button" aria-label="Kitas mėnuo">›</button>
+      <button id="generate" type="button">Generuoti grafiką</button>
+      <button id="publishSchedule" type="button" disabled>Paskelbti grafiką</button>
+    </div>
+
+    <div class="calendar-scroll">
+      <div class="calendar" id="calendar"></div>
+    </div>
+    <p id="scheduleStatus" role="status"></p>
+
+    <section id="monthlyHoursSection" hidden>
+      <h2>Mėnesio valandų suvestinė</h2>
+      <table>
+        <thead>
+          <tr><th>Darbuotojas</th><th>Etatas</th><th>Mėnesio norma</th><th>Paskirta</th><th>Atitikimas</th></tr>
+        </thead>
+        <tbody id="monthlyHoursBody"></tbody>
+      </table>
+    </section>
+  </div>
+
+  <button id="logoutButton" type="button">Atsijungti</button>
+  <script src="/manager.js"></script>
+  <script src="/managerStore.js"></script>
+  <script src="/leadershipWork.js"></script>
+  <script src="/managerAvailability.js"></script>
+  <script src="/managerSchedule.js"></script>
+</body>
+</html>

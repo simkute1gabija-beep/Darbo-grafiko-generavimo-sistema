@@ -1,0 +1,100 @@
+<!DOCTYPE html>
+<html lang="lt">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Prisijungimas</title>
+</head>
+<body>
+  <h1>Prisijungimas</h1>
+
+  <form id="loginForm">
+    <p>
+      <label for="username">Prisijungimo vardas</label><br>
+      <input id="username" autocomplete="username" required>
+    </p>
+
+    <p>
+      <label for="password">Slaptažodis</label><br>
+      <input
+        id="password"
+        type="password"
+        autocomplete="current-password"
+        required
+      >
+    </p>
+
+    <button id="submitButton" type="submit">Prisijungti</button>
+  </form>
+
+  <p id="message" role="status"></p>
+
+  <a href="/registration.html">Registruoti įmonę</a>
+
+  <script>
+    // Susirandame puslapio elementus.
+    const form = document.getElementById("loginForm");
+    const usernameInput = document.getElementById("username");
+    const passwordInput = document.getElementById("password");
+    const message = document.getElementById("message");
+    const button = document.getElementById("submitButton");
+
+    // Pateikus formą, vykdoma prisijungimo funkcija.
+    form.addEventListener("submit", login);
+
+    async function login(event) {
+      event.preventDefault();
+
+      message.textContent = "";
+      button.disabled = true;
+
+      try {
+        // Paimame įvestas reikšmes.
+        const loginData = {
+          username: usernameInput.value,
+          password: passwordInput.value,
+        };
+
+        // Nusiunčiame jas serveriui.
+        const response = await fetch("/api/login", {
+          method: "POST",
+          headers: {
+            "Content-Type": "application/json",
+          },
+          body: JSON.stringify(loginData),
+        });
+
+        // Perskaitome serverio atsakymą.
+        const result = await response.json();
+
+        if (!response.ok) {
+          message.textContent = result.error;
+          return;
+        }
+
+        // Išsaugome prisijungimo žetoną.
+        sessionStorage.setItem("token", result.token);
+        passwordInput.value = "";
+
+        // Atidarome puslapį pagal paskyros rolę.
+        const role = result.user.role;
+
+        if (role === "COMPANY") {
+          window.location.href = "/company.html";
+        } else if (role === "MANAGER" || role === "DEPUTY_MANAGER") {
+          window.location.href = "/manager.html";
+        } else if (role === "EMPLOYEE") {
+          window.location.href = "/employee.html";
+        } else {
+          message.textContent = "Neatpažinta paskyros rolė.";
+        }
+      } catch (error) {
+        console.error(error);
+        message.textContent = "Nepavyko susisiekti su serveriu.";
+      } finally {
+        button.disabled = false;
+      }
+    }
+  </script>
+</body>
+</html>

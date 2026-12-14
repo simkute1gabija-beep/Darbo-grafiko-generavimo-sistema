@@ -1,0 +1,122 @@
+<!DOCTYPE html>
+<html lang="lt">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Įmonės registracija</title>
+</head>
+<body>
+  <h1>Įmonės registracija</h1>
+
+  <form id="registrationForm">
+    <p>
+      <label for="companyName">Įmonės pavadinimas</label><br>
+      <input id="companyName" maxlength="100" required>
+    </p>
+
+    <p>
+      <label for="name">Atsakingo asmens vardas</label><br>
+      <input id="name" maxlength="100" autocomplete="name" required>
+    </p>
+
+    <p>
+      <label for="username">Prisijungimo vardas</label><br>
+      <input
+        id="username"
+        minlength="3"
+        maxlength="100"
+        autocomplete="username"
+        required
+      >
+    </p>
+
+    <p>
+      <label for="password">Slaptažodis</label><br>
+      <input
+        id="password"
+        type="password"
+        minlength="8"
+        autocomplete="new-password"
+        required
+      >
+    </p>
+
+    <p>
+      <label for="repeatPassword">Pakartok slaptažodį</label><br>
+      <input
+        id="repeatPassword"
+        type="password"
+        minlength="8"
+        autocomplete="new-password"
+        required
+      >
+    </p>
+
+    <button id="submitButton" type="submit">Registruotis</button>
+  </form>
+
+  <p id="message" role="status"></p>
+
+  <script>
+  const form = document.getElementById("registrationForm");
+  const message = document.getElementById("message");
+  const button = document.getElementById("submitButton");
+
+  const companyInput = document.getElementById("companyName");
+  const nameInput = document.getElementById("name");
+  const usernameInput = document.getElementById("username");
+  const passwordInput = document.getElementById("password");
+  const repeatPasswordInput = document.getElementById("repeatPassword");
+
+  form.addEventListener("submit", registerCompany);
+
+  async function registerCompany(event) {
+    event.preventDefault();
+    message.textContent = "";
+
+    // Patikriname, ar slaptažodžiai sutampa.
+    if (passwordInput.value !== repeatPasswordInput.value) {
+      message.textContent = "Slaptažodžiai nesutampa.";
+      return;
+    }
+
+    button.disabled = true;
+
+    try {
+      // Surenkame formos duomenis.
+      const companyData = {
+        companyName: companyInput.value,
+        name: nameInput.value,
+        username: usernameInput.value,
+        password: passwordInput.value,
+      };
+
+      // Nusiunčiame duomenis serveriui.
+      const response = await fetch("/api/register-company", {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+        },
+        body: JSON.stringify(companyData),
+      });
+
+      // Perskaitome serverio atsakymą.
+      const result = await response.json();
+
+      if (!response.ok) {
+        message.textContent = result.error;
+        return;
+      }
+
+      message.textContent = result.message;
+      form.reset();
+    } catch (error) {
+      console.error(error);
+      message.textContent = "Nepavyko susisiekti su serveriu.";
+    } finally {
+      button.disabled = false;
+    }
+  }
+</script>
+</body>
+</html>
