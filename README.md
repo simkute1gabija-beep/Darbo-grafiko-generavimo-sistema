@@ -387,66 +387,6 @@ Pabaigoje pašalina tik savo sukurtų įmonių įrašus.
 Priverstinai nutraukus testų procesą, testinių įrašų gali likti.
 Esamos naudotojų paskyros testams nenaudojamos.
 
-### Faktinių rezultatų išsaugojimas
-
-Windows PowerShell terminale:
-
-```powershell
-docker compose exec -T app node --test 2>&1 | Tee-Object -FilePath testu-rezultatai.txt
-```
-
-Rezultatai parodomi terminale ir išsaugomi projekto šakniniame
-faile `testu-rezultatai.txt`.
-
-Laukiamas rezultatas – visi patikrinimai praėję, `fail 0`.
-Faktinis rezultatas vertinamas pagal išsaugotą išvestį.
-
-Jei bandymas nepraeina, reikia pateikti jo klaidą ir paaiškinti,
-kurio sėkmės kriterijaus nepavyko pasiekti. Vien testų kodo
-buvimas nelaikomas sėkmingo bandymo įrodymu.
-
-## III etapo demonstravimo eiga
-
-1. Paleisti sistemą komanda `docker compose up --build -d`.
-2. Parodyti konteinerių būseną ir aplinkos kintamųjų perdavimą
-   `compose.yaml` faile.
-3. Prisijungti įmonės, vadovo ir darbuotojo paskyromis.
-4. Parodyti skirtingoms rolėms prieinamus veiksmus.
-5. Sugeneruoti, paskelbti grafiką ir darbuotojui parodyti jo pamainas.
-6. Kode atsekti generavimo užklausą nuo naršyklės iki DB rezultato.
-7. Paleisti API testus su pakeistais svetimais identifikatoriais.
-8. Parodyti testą, kuriame vienos įmonės nustatymo pakeitimas
-   nepakeičia kitos įmonės rezultato.
-9. Paleisti patikimumo testus ir palyginti išvestį su sėkmės kriterijais.
-10. Parodyti architektūros dokumentą ir paaiškinti pokyčius nuo I etapo.
-
-## Dokumentacija ir rezultatų vieta
-
-- Architektūros dokumentui numatyta vieta: `architektura.pdf`.
-- Faktiniai testų rezultatai: `testu-rezultatai.txt`.
-- Generatorius ir pertraukų testai: `tests/scheduleGenerator.test.js`.
-- API ir izoliavimo testai: `tests/tenantIsolation.test.js`.
-
-Prieš pateikiant darbą reikia įkelti parengtą architektūros
-dokumentą ir faktinę testų išvestį.
-
-Architektūros dokumente turi būti:
-
-- galutinė komponentų schema ir jų atsakomybės;
-- konkretaus naudotojo veiksmo duomenų kelias, susietas su failais;
-- pakeitimai nuo I etapo, jų priežastys ir pasekmės;
-- kokybės atributo bandymo sąlygos, tikslas ir faktinis rezultatas;
-- AI naudojimo aprašymas: kas panaudota, pakeista arba atmesta
-  ir kaip patikrintas rezultatas.
-
-## AI naudojimas
-
-Kuriant ir tvarkant kodą bei rengiant testus buvo naudojamas ChatGPT.
-Pati sistema grafiko generavimui AI modelio nekviečia –
-naudojamas JavaScript algoritmas.
-
-Konkretūs panaudoti, pakeisti ir atmesti pasiūlymai bei jų patikra
-aprašomi architektūros dokumente.
 
 ## Pateikimas
 
